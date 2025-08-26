@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+</head>
+
+<body
+    style="font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; background-color: #f4f4f4;">
+    <h1 style="text-align: center; color: #333;">Notes App</h1>
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <input type="text" id="noteInput" placeholder="Enter a note"
+            style="flex: 1; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px;">
+        <button onclick="window.addNote()"
+            style="padding: 10px 20px; font-size: 16px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">Add
+            Note</button>
+    </div>
+
+    <!-- NEW CODE: Added Clear All button and Today Only filter checkbox -->
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <button onclick="window.clearAllNotes()"
+            style="padding: 10px 20px; font-size: 16px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">Clear
+            All</button>
+        <label style="display: flex; align-items: center; gap: 5px;">
+            <input type="checkbox" id="todayFilter" onclick="window.displayNotes()"> Show Today's Notes Only
+        </label>
+    </div>
+    <div id="error" style="color: red; margin-bottom: 10px; display: none;"></div>
+    <ul id="noteList" style="list-style: none; padding: 0;"></ul>
+
+    <script type="module">
+        import { addNote, deleteNote, displayNotes, clearAllNotes } from './notes.js';
+
+        // Initialize: Load and display notes on page load
+        displayNotes();
+
+        // Add note (called from button)
+        window.addNote = async function () {
+            const input = document.getElementById("noteInput");
+            const errorDiv = document.getElementById("error");
+            try {
+                const text = input.value.trim();
+                if (!text) throw new Error("Note cannot be empty!");
+                await addNote(text);
+                input.value = "";
+                errorDiv.style.display = "none";
+                displayNotes();
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.style.display = "block";
+            }
+        };
+
+        // Delete note (called from button)
+        window.deleteNote = function (id) {
+            try {
+                deleteNote(id);
+                displayNotes();
+            } catch (error) {
+                document.getElementById("error").textContent = error.message;
+                document.getElementById("error").style.display = "block";
+            }
+        };
+
+        // NEW CODE: Clear all notes (called from button)
+        window.clearAllNotes = function () {
+            try {
+                clearAllNotes();
+                displayNotes();
+            } catch (error) {
+                document.getElementById("error").textContent = error.message;
+                document.getElementById("error").style.display = "block";
+            }
+        };
+    </script>
+</body>
+
+</html>
